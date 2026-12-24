@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>VR / MR 开发经验库 · 手势与手模实验</title>
+<style>
+:root{color-scheme:light dark;--paper:#f3f5f3;--panel:#fff;--ink:#172b30;--sub:#536568;--line:#d8e2de;--tone:#006d60;--soft:#e1f2ec;--raw:#b94a1d;--real:#435dab;--risk:#fbedde;--mono:ui-monospace,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--paper:#10191c;--panel:#192529;--ink:#e7f2f0;--sub:#b2c7c5;--line:#35484c;--tone:#6de5cd;--soft:#153b38;--raw:#ffa272;--real:#9cb9ff;--risk:#3d2d22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+[hidden]{display:none!important}button,select,input{font:inherit;color:inherit;accent-color:var(--tone)}
+button,summary,select{cursor:pointer}
+button,select,input[type=search]{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:42px}
+button:hover,select:hover,summary:hover{color:var(--tone)}button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+main,header,footer{max-width:1100px;margin:auto;padding:0 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:26px}
+header strong{display:flex;gap:11px;align-items:center;font-size:18px;letter-spacing:.4px}
+.logo{color:var(--tone);width:32px;height:32px}
+small,.context,footer,.labels{color:var(--sub);font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:23px 0 29px}
+nav button{font-size:15px;font-weight:550;display:flex;align-items:center;gap:12px}
+nav span{font:12px var(--mono);opacity:.78}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(24px,3.2vw,35px);line-height:1.36;letter-spacing:-.55px;font-weight:670}h2{font-size:19px}
+.lead{margin:8px 0 22px;color:var(--sub);max-width:56em}
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin-bottom:16px}
+label{display:flex;flex-direction:column;gap:5px;max-width:100%}
+label>span{font-size:14px;color:var(--sub)}
+select{min-width:102px;max-width:100%}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.boxtop,.chartcap,.rangehead,footer>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.boxtop{padding:16px 22px;border-bottom:1px solid var(--line)}
+.boxtop output{font-weight:650;color:var(--tone)}
+.poses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 0 10px}
+.poses>div{text-align:center;min-width:0}
+.poses>div+div{border-left:1px solid var(--line)}
+.poses svg{height:121px;width:100%;display:block;margin:3px auto}
+.poses b{font-size:15px;font-weight:550}
+.poses strong{font:600 23px var(--mono);font-variant-numeric:tabular-nums}
+.real{color:var(--real)}.raw{color:var(--raw)}.safe{color:var(--tone)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 15px;font-size:14px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span:before{content:"";width:20px;border-top:3px solid}
+.legend .raw:before{border-top-style:dashed}.legend .real:before{border-top-style:dotted}
+.chartbox{padding:14px 22px 18px}
+.chartcap{font-size:14px;color:var(--sub);gap:6px}
+.plot{width:100%;height:202px;display:block;overflow:visible}
+.plot text{font:12px system-ui,sans-serif;fill:var(--sub)}
+input[type=range]{width:100%;margin:0;min-height:28px}
+.rangehead{font-size:14px}.rangehead output{font:600 16px var(--mono)}
+.note{padding:15px 22px;color:var(--ink);background:var(--soft);font-size:15px}
+.examples{margin:18px 0;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 20px;font-size:15px}
+a{color:var(--tone);text-underline-offset:3px}
+table{font-size:15px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 21px;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{font-size:14px;color:var(--sub);font-weight:500}
+td:last-child{font-weight:600}.method{margin-top:14px;font-size:14px;color:var(--sub)}
+.method p{margin:10px 0}.method summary{width:fit-content;color:var(--tone)}
+#lookup{flex:1;min-width:180px}#lookup input{width:100%}
+#catalog details{border-top:1px solid var(--line)}
+#catalog summary{padding:14px 0;display:grid;align-items:baseline;grid-template-columns:6em 1fr auto 1.2em;gap:12px}
+#catalog summary::-webkit-details-marker{display:none}
+#catalog summary:after{content:"+";color:var(--tone);font:20px var(--mono)}
+#catalog details[open] summary:after{content:"−"}
+#catalog summary span{color:var(--tone);font:15px var(--mono)}
+#catalog summary strong{font-weight:570}
+#catalog details>div{background:var(--panel);padding:18px 22px;margin-bottom:20px;border-radius:10px}
+#catalog p+p{margin-top:11px}
+#library .controls{gap:12px;margin-bottom:10px}
+#library .method{margin:9px 0}
+#library .method[open]{padding:15px 18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+#library .method summary{font-size:15px;font-weight:600}
+#library .method[open]>summary{margin-bottom:10px}
+#library .method h3{font-size:16px}
+#catalog ul{padding-left:22px}
+#catalog li+li{margin-top:7px}
+#catalog p>b:first-child{color:var(--tone)}
+#catalog .context{line-height:1.5}
+#catalog summary small{max-width:23em;text-align:right}
+.matrix table{table-layout:fixed}
+.matrix th,.matrix td{white-space:normal;vertical-align:top;text-align:left;padding:9px;font-weight:400}
+.matrix th:first-child{width:25%}
+#current{display:flex;flex-wrap:wrap;gap:3px 16px;font-variant-numeric:tabular-nums}
+.quick{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 16px}
+.quick button{color:var(--tone);background:var(--soft);padding:4px 11px;font-size:14px;border:none;min-height:34px}
+.quick button:hover{box-shadow:inset 0 0 0 1px var(--tone)}
+code,pre{font-family:var(--mono);white-space:pre-wrap;font-size:14px}
+#count{margin:10px 0;color:var(--sub)}
+footer{margin:36px auto 0;padding-bottom:30px}
+footer>div{border-top:1px solid var(--line);padding-top:16px}footer details{margin-top:10px}
+@media(max-width:680px){
+main,header,footer{padding-left:16px;padding-right:16px}
+nav{gap:6px;margin-top:16px;margin-bottom:20px}nav button{flex:1;padding:6px 4px;font-size:14px;justify-content:center;white-space:nowrap}nav span{display:none}
+.controls{gap:10px}.controls label{flex:1}select{min-width:0;font-size:16px;padding:8px}
+.boxtop,.chartbox,.note{padding-left:13px;padding-right:13px}
+.poses svg{height:92px}.poses b{font-size:13px}.poses strong{font-size:18px}
+h1{text-wrap:balance}th,td{font-size:13px;padding:9px 5px}#stats td{white-space:nowrap}th:first-child{width:33%}
+#catalog summary{grid-template-columns:4.5em 1fr 16px;gap:6px}
+#catalog summary small{display:none}#catalog details>div{padding:13px}
+.legend{font-size:12px;gap:8px}.legend span:before{width:12px}
+#finger .controls label:first-child,#lookup{flex-basis:100%}
+#library .controls label{min-width:0;flex-basis:40%}
+#library .controls #lookup{flex-basis:100%}
+#library .controls button{flex:1 1 40%}
+#library .method[open]{padding:11px}
+.matrix th,.matrix td{padding:6px 3px;font-size:13px}
+.quick button{min-height:42px}
+}
+@media(max-width:550px){
+.matrix table,.matrix tbody,.matrix tr,.matrix td{display:block;width:100%}
+.matrix thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.matrix tr{border-top:1px solid var(--line);padding:8px 0}
+.matrix td{padding:3px 0;border:0;font-size:14px}
+.matrix td:first-child{font-size:15px;font-weight:650}
+.matrix td+td:before{content:attr(data-label);padding-right:9px;color:var(--tone);font-weight:550}
+}
+@media(pointer:coarse){button,select,input[type=range],summary{min-height:44px}}
+</style>
+</head>
+<body>
+<header><strong>
+<svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M3 10 16 3 29 10 16 17ZM3 10v12l13 7 13-7V10M16 17v12"/><path d="M9.5 6.5 22.5 13.5v12"/>
+</svg>VR / MR 开发经验库</strong><small>离线阅读版　·　@@COUNT@@ 条经验　/　@@LINKS@@ 个可点击原文</small></header>
+<main>
+<nav aria-label="查看内容">
+<button type="button" data-page="finger" aria-pressed="true"><span>01</span>双指重叠</button>
+<button type="button" data-page="palm" aria-pressed="false"><span>02</span>手模跟随</button>
+<button type="button" data-page="library" aria-pressed="false"><span>03</span>经验检索</button>
+</nav>
+<noscript>回放和筛选需要启用 JavaScript。下方可直接阅读所有条目。</noscript>
+<section id="finger">
+<h1>两指都伸直，<span style="display:inline-block">中指为什么弯了？</span></h1>
+<p class="lead">重叠时，伸直和弯曲可能产生相似的可见线索。切换前两个情形，观察两指分开前后，手势判断何时改变。</p>
+<div class="controls">
+<label><span>动作</span><select id="scene"><option value="0">伸直时被误判为弯曲</option><option value="1">重叠期间确实弯指</option><option value="2">无遮挡时主动弯指</option></select></label>
+<label><span>模拟输入频率</span><select id="fhz"><option value="30">30 Hz</option><option value="45">45 Hz</option><option value="60">60 Hz</option></select></label>
+<small>合成输入 · 非头显采样</small>
+</div>
+<div class="panel">
+<div class="boxtop"><h2>中指侧视示意</h2><output id="decision" aria-live="polite"></output></div>
+<div class="poses">
+<div class="real"><b>实际姿态</b><svg id="truth" aria-hidden="true"></svg><strong id="truthN"></strong></div>
+<div class="raw"><b>输入估计</b><svg id="estimate" aria-hidden="true"></svg><strong id="estimateN"></strong></div>
+<div class="safe"><b>手模显示</b><svg id="display" aria-hidden="true"></svg><strong id="displayN"></strong></div>
+</div>
+<div class="chartbox">
+<div class="chartcap"><span>中指偏折角度</span><div class="legend"><span class="real">实际</span><span class="raw">输入</span><span class="safe">显示</span></div></div>
+<svg class="plot" id="angles" role="img" aria-label="中指合成角度和重叠时间段"></svg>
+<label><span class="rangehead"><span>逐个样本查看</span><output id="ft"></output></span><input type="range" id="fingerTime" min="0" max="19" value="8"></label>
+</div>
+<p class="note" id="why"></p>
+</div>
+<div class="examples"><a href="#xr-139">复现场景</a><a href="#xr-140">检查关节和蒙皮</a><a href="#xr-141">局部处理</a><a href="#xr-142">PICO 接口范围</a></div>
+<details class="method"><summary>怎样读这组实验</summary>
+<p>图中用已知真值验证应用侧的保护逻辑。中指近端指间关节按 0° 或 80° 构造，远端不额外偏折。手指根部、手腕和其他手指未画出。输入错误由测试注入，不代表 PICO 的实际算法、角度或发生率。</p>
+<p>示例在约 130–400 ms 模拟食指位于中指前方，误判组在分开后的第一个样本仍保留错误。遮挡时不授权依赖中指的新动作，显示单独保留后回落。两指分开并得到持续清晰的证据后才恢复。重叠期间真的弯指也会延迟，这是保守方案的代价。</p>
+<p>数据来自 PicoMiddleReplay 的固定动作。视点只是近似，恒定骨长和静止掌根都简化了现实。确认时间、视点与遮挡距离需要按设备、手形和玩法复测。</p></details>
+</section>
+<section id="palm" hidden>
+<h1>怎样减轻手模卡住后的瞬移感？</h1>
+<p class="lead">先看丢手后恢复时的单帧跳距和追赶时间。切换到急停、反向动作，再比较不同预测上限对流畅度和贴手感的影响。</p>
+<div class="controls">
+<label><span>观察动作</span><select id="action"><option value="2">短暂缺包后恢复</option><option value="0">匀速到急停</option><option value="1">快速反向</option></select></label>
+<label><span>输入频率</span><select id="phz"><option value="30">30 Hz</option><option value="45">45 Hz</option><option value="60">60 Hz</option></select></label>
+<label><span>显示频率</span><select id="fps"><option value="72">72 Hz</option><option selected value="90">90 Hz</option><option value="120">120 Hz</option></select></label>
+<label><span>预测上限</span><select id="lead"><option value="0">0 ms</option><option selected value="6">6 ms</option><option value="12">12 ms</option><option value="18">18 ms</option></select></label>
+<label><span>输入相位</span><select id="phase"><option value="0.00">同相</option><option value="0.37">错开 37%</option></select></label>
+<small id="gapInfo">固定 30 Hz 输入 · 零预测 · 缺两次交付</small>
+</div>
+<div class="panel">
+<div class="boxtop"><h2 id="motionTitle">掌根位置</h2><small>合成轨迹 · 单位 mm</small></div>
+<div class="chartbox">
+ <div class="chartcap"><span id="timeOrigin"></span><div class="legend"><span class="real">实际</span><span class="raw" id="rawKey">保持最近样本</span><span class="safe" id="safeKey">每帧修正</span></div></div>
+ <svg class="plot" id="motion" role="img" aria-label="恢复、急停或快速反向时掌根位置对比"></svg>
+ <label><span class="rangehead"><span>逐帧查看</span><output id="pt"></output></span><input type="range" id="palmTime" min="0" max="40" value="20"></label>
+ <div id="current" class="labels"><span id="actualRead"></span><span id="rawRead"></span><span id="shownRead"></span></div>
+</div>
+<table><thead><tr><th scope="col" id="units">指标 · mm</th><th scope="col" id="rawTitle">原始</th><th scope="col" id="safeTitle">修正</th><th scope="col">变化</th></tr></thead>
+<tbody id="stats"></tbody></table>
+<p class="note" id="trade"></p>
+</div>
+<div class="examples"><a href="#triage">四点对照表</a><a href="#xr-127">先分清哪里慢</a><a href="#xr-132">低频输入</a><a href="#xr-133">拖手和过冲</a><a href="#xr-134">丢手后瞬移</a></div>
+<details class="method"><summary>轨迹、测量区间与局限</summary>
+<p>短时恢复组在 200 ms 得到最后一个有效样本，跳过之后两次输入，300 ms 时重新交付。掌根在缺口内移动 80 mm。两组跟随时间常数均为 7 ms，预测关闭。只给对照中的一组加恢复限制，每秒 1.2 m、每帧不超过 15 mm、最多持续 130 ms。耗时从重新取得样本的首个显示帧算起。两组可见度相同。</p>
+<p>HandReplay 生成 72 组理想时钟对照。输入相位按一个输入周期计算。掌根以 0.48 m/s 匀速移动，在 2 秒处急停，3.5 秒处反向。位置采样在显示帧上，线段仅连接样本。7 ms 跟随时间常数、2 mm 噪声底、最多 14 mm 外推，且要求同向运动。</p>
+<p>匀速段取 1.20 至 1.95 秒前，急停过冲取停手后的 200 ms，反向误差取反向后的 100 ms。最近样本组在该轨迹上没有停手越界。表内变化量按已经保留两位小数的值计算。预测上限只约束显示，不用于碰撞、抓取或投掷。</p>
+<p>未加入感知延迟、系统已有预测、丢包、曝光、GPU 和最终扫描延迟。真实设备上请从零预测起测，用实际体验决定是否启用。</p>
+</details>
+</section>
+<section id="library">
+<h1>按玩家遇到的问题查找</h1>
+<p class="lead">共 @@COUNT@@ 条，其中 @@FIELDCOUNT@@ 条为项目记录。按专题、运行路径和证据组合筛选。真机记录可能仅验证了启动或日志，佩戴结果以正文为准。</p>
+<div class="controls">
+<label id="lookup"><span>关键词或编号，多个词用空格分开</span><input id="query" type="search" placeholder="试试 食指 中指 重叠 或 XR-134" autocomplete="off"></label>
+<label><span>专题</span><select id="topic"><option value="">全部专题</option></select></label>
+<label><span>运行路径</span><select id="platform"><option value="">全部路径</option></select></label>
+<label><span>证据类型</span><select id="evidence"><option value="">全部证据</option></select></label>
+<button type="button" id="all">查看全部</button>
+</div>
+<div class="quick" aria-label="常用搜索">
+<button type="button" data-search="手模型 掉帧">手模型掉帧</button>
+<button type="button" data-search="卡住 瞬移">卡住后瞬移</button>
+<button type="button" data-search="食指 中指 重叠">双指重叠</button>
+<button type="button" data-search="投掷">投掷</button>
+<button type="button" data-search="共享锚点">共享锚点</button>
+</div>
+<details class="method" id="triage"><summary>手模卡住时，先看四点对照表</summary>@@GUIDE@@</details>
+<details class="method" id="scope"><summary>查看专题的适用范围与验证方法</summary>@@INTRO@@</details>
+<div id="count" role="status"></div>
+<div id="catalog">@@ARTICLES@@</div>
+</section>
+</main>
+<footer>
+<div><span>VR / MR 开发经验库　·　最近记录或查阅日期 @@UPDATED@@</span><span>完整示例、验收指南和测试见源码包</span></div>
+@@EXTRA@@
+<details><summary>许可证与使用范围</summary><pre>@@LICENSE@@</pre></details>
+</footer>
+<script id="payload" type="application/json">@@DATA@@</script>
+<script>
+'use strict';
+const db = JSON.parse(document.getElementById("payload").textContent);
+const $ = id => document.getElementById(id);
+const inline = (id, value) => { $(id).textContent = value };
+const value = id => $(id).value;
+const names = ["finger","palm","library"];
+const tabs = [...document.querySelectorAll("nav button")];
+const catalog = [...document.querySelectorAll("#catalog details")];
+const entries = catalog.map(el=>({el,item:db.search[el.id]}));
+const filters = ["topic","platform","evidence"];
+for(const [id,values] of [
+ ["topic",catalog.map(el=>el.dataset.topic)],
+ ["platform",entries.map(({item})=>item.platform)],
+ ["evidence",entries.flatMap(({item})=>item.evidence)]
+]){
+ const labels = [...new Set(values)].sort((a,b)=>a.localeCompare(b,"zh-CN"));
+ if(id==="platform" && labels.filter(v=>v.startsWith("PICO")).length>1)
+  $(id).add(new Option("PICO 全部路径","PICO"));
+ for(const label of labels) $(id).add(new Option(label,label));
+}
+function searchWords(query,aliases){
+ let text=query.trim().toLowerCase();
+ for(const [from,to] of Object.entries(aliases)) text=text.replaceAll(from,to);
+ return text.split(/\s+/).filter(Boolean);
+}
+function searchScore(item,words){
+ let score=0;
+ for(const word of words){
+  if(/^xr-[0-9]+$/.test(word)){
+   if(word.slice(3).replace(/^0+/,"")!==String(item.number)) return -1;
+   score+=100;
+  }else{
+   const hit=item.fields.find(([,text])=>text.includes(word));
+   if(!hit) return -1;
+   score+=hit[0];
+  }
+ }
+ return score;
+}
+let page = "finger", openedPalm = false;
+const show = name => {
+ page = name;
+ for(const id of names) $(id).hidden = id!==name;
+ for(const t of tabs) t.setAttribute("aria-pressed",String(t.dataset.page===name));
+ if(name==="finger") finger();
+ if(name==="palm"){palm(openedPalm?undefined:300);openedPalm=true;}
+};
+let direct = false;
+const updateList = () => {
+ const words=searchWords(value("query"),db.aliases);
+ const topic=value("topic"),platform=value("platform"),evidence=value("evidence");
+ const matches=[];
+ for(const {el,item} of entries) {
+  const score=searchScore(item,words);
+  el.hidden=score<0 || !!(topic && el.dataset.topic!==topic) ||
+   !item.platform.includes(platform) || !!(evidence && !item.evidence.includes(evidence));
+  if(!el.hidden) matches.push({el,score,number:item.number});
+ }
+ matches.sort((a,b)=>b.score-a.score || a.number-b.number);
+ const list=$("catalog");
+ for(const {el} of matches) list.append(el);
+ const n=matches.length;
+ inline("count",n ? "共 "+n+" 条　·　"+(words.length?"按相关度排列":"按编号排列")+
+  "　·　展开查看依据" : "没有匹配项，请减少关键词或清除筛选。");
+ for(const detail of document.querySelectorAll("[data-intro]"))
+  detail.hidden=!!topic && detail.dataset.intro!==topic;
+ $("scope").hidden=!!topic && !document.querySelector("[data-intro]:not([hidden])");
+};
+function resetList(){
+ for(const id of filters) $(id).value="";
+ $("query").value="";
+ for(const el of catalog) el.open=false;
+ for(const el of document.querySelectorAll("#library .method")) el.open=false;
+ updateList();
+}
+$("query").addEventListener("input",()=>{direct=false;updateList()});
+for(const id of filters) $(id).addEventListener("change",()=>{
+ if(direct)$("query").value="";
+ direct=false;updateList();
+});
+$("all").addEventListener("click",()=>{direct=false;resetList()});
+for(const chip of document.querySelectorAll("[data-search]")) chip.addEventListener("click",()=>{
+ direct=false;resetList();
+ $("query").value=chip.dataset.search;updateList();
+});
+const route = () => {
+ const id=location.hash.slice(1);
+ if(id==="triage"){
+  direct=false;resetList();show("library");$("triage").open=true;
+  $("triage").scrollIntoView({block:"start"});return;
+ }
+ if(/^xr-\d+$/.test(id) && $(id)){
+  resetList(); direct=true; $("query").value=id.toUpperCase(); updateList();
+  show("library"); $(id).open=true;
+  window.scrollTo(0,0); return;
+ }
+ if(id==="library" && direct){direct=false;resetList()}
+ show(names.includes(id)?id:"finger");
+ window.scrollTo(0,0);
+};
+for(const t of tabs)t.addEventListener("click",()=>{
+ const key=t.dataset.page;
+ if(location.hash==="#"+key)route(); else location.hash=key;
+});
+window.addEventListener("hashchange",route);
+document.addEventListener("click",e=>{
+ const a=e.target.closest("a");
+ if(a && a.hash===location.hash && a.getAttribute("href").startsWith("#xr-"))route();
+});
+const svgNS="http://www.w3.org/2000/svg";
+function mark(node,type,attrs,label){
+ const el=document.createElementNS(svgNS,type);
+ for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+ if(label!==undefined)el.textContent=label;
+ node.append(el);
+ return el;
+}
+const colors=["var(--real)","var(--raw)","var(--tone)"];
+function phalanx(id,angle){
+ const root=$(id);root.replaceChildren();root.setAttribute("viewBox","0 0 116 123");
+ const rad=angle*Math.PI/180;
+ const end=dist=>[38+dist*Math.sin(rad),63-dist*Math.cos(rad)];
+ const points=[[38,111],[38,63],end(30),end(51.6)];
+ mark(root,"line",{x1:38,y1:6,x2:38,y2:115,stroke:"var(--line)","stroke-width":2,"stroke-dasharray":"3 4"});
+ for(let i=1;i<points.length;i++){
+  mark(root,"line",{x1:points[i-1][0],y1:points[i-1][1],x2:points[i][0],y2:points[i][1],
+    stroke:"currentColor","stroke-width":[0,17,14,12][i],"stroke-linecap":"round",opacity:.22});
+ }
+ mark(root,"polyline",{points:points.map(p=>p.join(",")).join(" "),fill:"none",stroke:"currentColor","stroke-width":2.5,"stroke-linejoin":"round"});
+ points.forEach(([x,y],i)=>mark(root,"circle",{cx:x,cy:y,r:i===3?3.2:4,fill:"var(--panel)",stroke:"currentColor","stroke-width":2.5}));
+ inline(id+"N",Math.round(angle)+"°");
+}
+function plot(id,rows,index,low,high,mode){
+ const root=$(id); root.replaceChildren();
+ const w=Math.max(215,root.clientWidth),h=root.clientHeight||202,L=38,T=23,R=w-14,B=h-33;
+ const first=rows[0][0],last=rows[rows.length-1][0];
+ const x=t=>last===first?(L+R)/2:L+(R-L)*((t-first)/(last-first));
+ const y=v=>B-(B-T)*(v-low)/(high-low);
+ const line=(x1,y1,x2,y2,stroke,dash="")=>mark(root,"line",{x1,y1,x2,y2,stroke,"stroke-dasharray":dash});
+ const label=(u,v,str,position="middle")=>mark(root,"text",{x:u,y:v,"text-anchor":position},str);
+ if(mode==="finger"){
+  const shaded=rows.filter(r=>r[5]==="OVERLAP");
+  if(shaded.length){
+   const end=rows.indexOf(shaded[shaded.length-1])+1;
+   const from=x(shaded[0][0]),to=x((rows[end] || rows[rows.length-1])[0]);
+   mark(root,"rect",{x:from,y:T,width:to-from,height:B-T,fill:"var(--risk)"});
+   label((from+to)/2,T-7,"重叠区间");
+  }
+ }else if(mode==="gap"){
+  if(first<=200 && last>=300){
+   mark(root,"rect",{x:x(200),y:T,width:x(300)-x(200),height:B-T,fill:"var(--risk)"});
+   label(x(250),T-7,"输入缺口");
+  }
+ }else{
+  const focus=mode==="stop"?2000:3500;
+  if(focus>=first && focus<=last){
+   line(x(focus),T,x(focus),B,"var(--sub)","3 4");
+   label(x(focus),T-7,mode==="stop"?"急停":"反向");
+  }
+ }
+ for(let i=0;i<5;i++){
+  const a=low+(high-low)*i/4;
+  line(L,y(a),R,y(a),"var(--line)");
+  label(L-7,y(a)+4,Math.round(a)+(mode==="finger"?"°":""),"end");
+ }
+ const ticks=first===last?1:w<485?3:5;
+ for(let i=0;i<ticks;i++){
+  const t=ticks===1?first:first+(last-first)*i/(ticks-1);
+  label(x(t),B+23,Math.round(t)+(i===ticks-1?" ms":""),ticks===1?"middle":i===0?"start":i===ticks-1?"end":"middle");
+ }
+ for(const j of [2,1,0]){
+  const coords=rows.map(r=>x(r[0]).toFixed(2)+","+y(r[j+1]).toFixed(2)).join(" ");
+  mark(root,"polyline",{points:coords,fill:"none",stroke:colors[j],"stroke-width":[2.5,2.7,3.5][j],
+    "stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":["1 6","8 5",""][j]});
+ }
+ const p=rows[index],u=x(p[0]);
+ line(u,T-1,u,B+3,"var(--ink)");
+ for(const j of [2,1,0])mark(root,"circle",{cx:u,cy:y(p[j+1]),r:[2.5,4.5,6.5][j],fill:colors[j]});
+}
+function at(id,rows,t){
+ $(id).max=rows.length-1;
+ if(Number.isFinite(t))$(id).value=rows.reduce((a,r,i)=>Math.abs(r[0]-t)<Math.abs(rows[a][0]-t)?i:a,0);
+ return Number(value(id));
+}
+const decisions={UNKNOWN:"暂不确认",BENT:"确认弯曲",STRAIGHT:"确认伸直"};
+const reasons={OVERLAP:"重叠风险",CONFIRMING:"证据积累中",CLEAR:"清晰",INVALID:"数据无效",TRANSITION:"过渡中"};
+function finger(t){
+ const rows=db.fingers[value("fhz")+"/"+value("scene")],i=at("fingerTime",rows,t),r=rows[i];
+ inline("decision",reasons[r[5]]+"　·　"+decisions[r[4]]);
+ inline("ft",r[0].toFixed(1)+" ms");
+ $("fingerTime").setAttribute("aria-valuetext",r[0].toFixed(1)+" 毫秒，"+decisions[r[4]]);
+ ["truth","estimate","display"].forEach((id,k)=>phalanx(id,r[k+1]));
+ plot("angles",rows,i,...db.axes.finger,"finger");
+ let tip;
+ if(r[5]==="OVERLAP"){
+  tip=r[1]>0?"这次真的弯了。由于食指仍挡在前面，应用暂缓确认，中指显示仍保留先前的姿态。":
+   r[2]>0?"中指仍伸直，输入却被设成了 80°。只保护这根手指，掌根和不依赖中指的动作可以继续。":
+   "两指正在重叠。即使眼前数值仍正确，也暂不据此发出新的单指或双指命令。";
+ }else if(r[5]==="CONFIRMING"){
+  tip=r[0]>=400 && value("scene")!=="2"?"两指刚分开。最初几帧的估计未必可靠，等待连续的新数据再恢复判断。":
+   "这一时刻的证据还不够。只用新的可信输入推进确认，渲染帧不能替代输入样本。";
+ }else{
+  tip=r[4]==="BENT"?"清晰输入持续支持弯曲，手势可确认。没有新输入时，不会重复发令。":
+   "清晰输入支持伸直。保护只限制中指相关的判断，不会把整只手锁在原地。";
+ }
+ inline("why",tip);
+}
+function palm(t){
+ const key=["phz","fps","phase","lead"].map(value).join("/");
+ const gap=value("action")==="2",stop=value("action")==="0";
+ const run=gap?db.gaps[value("fps")]:db.motion[key],m=run.m;
+ for(const id of ["phz","phase","lead"]) $(id).closest("label").hidden=gap;
+ $("gapInfo").hidden=!gap;
+ inline("rawKey",gap?"未限速":"保持最近样本");
+ inline("safeKey",gap?"限速恢复":"每帧修正");
+ inline("units",gap?"指标":"指标 · mm");
+ inline("rawTitle",gap?"未限速":"原始");
+ inline("safeTitle",gap?"限速":"修正");
+ const rows=gap?run.p:run.p.filter(r=>stop?r[0]<3000:r[0]>3000);
+ const i=at("palmTime",rows,t),r=rows[i];
+ inline("motionTitle",gap?"缺口内移动 80 mm":stop?"从匀速到停止":"从向左到向右");
+ inline("timeOrigin",gap?"300 ms 重新交付":stop?"2,000 ms 停手":"3,500 ms 反向");
+ inline("pt",r[0].toFixed(1)+" ms");
+ $("palmTime").setAttribute("aria-valuetext",r[0].toFixed(1)+" 毫秒");
+ const action=gap?"gap":stop?"stop":"reverse";
+ plot("motion",rows,i,...db.axes[action],action);
+ inline("actualRead","实际 "+r[1].toFixed(2)+" mm");
+ inline("rawRead",(gap?"未限速 ":"最近样本 ")+r[2].toFixed(2)+" mm");
+ inline("shownRead",(gap?"限速后 ":"修正后 ")+r[3].toFixed(2)+" mm");
+ $("stats").replaceChildren();
+ const grid=gap?[["最大步幅 mm",m[0],m[1]],["回到 3 mm 内所需时间 ms",m[2],m[3]]]:[["匀速最大步幅",m[0],m[1]],["匀速平均误差",m[2],m[3]],["停手最大越界",0,m[4]],["反向最大误差",m[5],m[6]]];
+ for(const [name,raw,shown] of grid){
+  const tr=$("stats").insertRow(),delta=Math.round((shown-raw)*100)/100;
+  const row=document.createElement("th");row.scope="row";row.textContent=name;tr.append(row);
+  tr.insertCell().textContent=raw.toFixed(2);
+  tr.insertCell().textContent=shown.toFixed(2);
+  const change=tr.insertCell();change.textContent=(delta>0?"+":"")+delta.toFixed(2);
+  change.className=delta<0?"safe":delta>0?"raw":"";
+ }
+ const change=m[1]-m[0],effect=change===0?"持平":(change>0?"增加 ":"减少 ")+Math.abs(change).toFixed(2)+" mm";
+ if(gap){
+  inline("trade","限速后单帧最大跳距"+effect+"。回到 3 mm 误差内多用了 "+(m[3]-m[2]).toFixed(2)+
+   " ms。两组最低不透明度均为 "+(100*m[4]).toFixed(1)+"%，没有完全隐藏。");
+  return;
+ }
+ const trade=m[4]>0?"停手时最大越界 "+m[4].toFixed(2)+" mm。":"本组停手没有测到越界。";
+ inline("trade","与保持最近样本相比，匀速最大步幅"+effect+"。"+trade+"精细触碰和快速反向还要单独查误差。");
+}
+for (const name of ["scene","fhz"])$(name).addEventListener("change",()=>finger(267));
+for (const name of ["phz","fps","phase","lead","action"])$(name).addEventListener("change",()=>palm([2011,3511,300][Number(value("action"))]));
+$("fingerTime").addEventListener("input",()=>finger());
+$("palmTime").addEventListener("input",()=>palm());
+let pending=false;
+window.addEventListener("resize",()=>{
+ if(pending)return;
+ pending=true;
+ requestAnimationFrame(()=>{pending=false;if(page==="finger")finger();if(page==="palm")palm()});
+});
+updateList();
+route();
+</script>
+</body>
+</html>
