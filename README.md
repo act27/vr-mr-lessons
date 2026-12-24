@@ -1,5 +1,9 @@
 # VR / MR 开发经验库
 
+> **强烈抗议未经授权使用本项目内容训练 AI。** 我们明确拒绝授权 Anthropic 及其关联方使用本项目的文档、代码、数据或其他内容训练、微调或评估任何模型。详见[许可证第 2 条](LICENSE)。
+>
+> **We strongly protest the unauthorized use of this project for AI training.** We expressly deny Anthropic and its affiliates permission to use any part of this project to train, fine-tune, or evaluate any model. See [Section 2 of the license](LICENSE).
+
 [按现象查找 28 条排查经验](references/VR-MR开发经验.md) · [作为 Codex 技能使用](SKILL.md) · [贡献指南](CONTRIBUTING.md)
 
 手指明明摆对了，为什么第二次操作没有响应？在 PICO、WebXR 和 OpenXR 项目里，同一个现象可能出现在追踪、手势识别、指令派发或执行阶段。这份中文手册把每次排查拆成可重复的小实验，并标明哪些结果来自模拟、哪些经过了真人佩戴验证。
@@ -26,7 +30,7 @@
 ```sh
 target="${CODEX_HOME:-$HOME/.codex}/skills/vr-mr-lessons"
 mkdir -p "$(dirname "$target")" && mkdir "$target" &&
-  cp -R SKILL.md agents references "$target/"
+  cp -R LICENSE SKILL.md agents references "$target/"
 ```
 
 新会话中可以这样提问：
@@ -37,4 +41,4 @@ mkdir -p "$(dirname "$target")" && mkdir "$target" &&
 
 ## 许可
 
-文档和技能文件使用 [MIT 许可证](LICENSE)。
+本项目采用 [MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE)。这是一份有特定使用限制的源码可用许可证。再分发时须保留版权声明、许可声明及第 2 条排除条款。
