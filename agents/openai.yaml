@@ -1,0 +1,4 @@
+interface:
+  display_name: "VR / MR 开发经验"
+  short_description: "复用头显交互、手眼追踪和空间合成的排错经验，按实测结果更新"
+  default_prompt: "使用 $vr-mr-lessons 对照本次 VR 或 MR 任务，先检查相关历史问题，结束时记录有新证据的经验。"
